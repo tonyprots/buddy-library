@@ -19,7 +19,7 @@ if (selector) {
         brand = JSON.parse(data.textContent)
       } catch (error) { console.error('Buddy: could not read data-brand:', error); return }
     }
-    window.buddy = createBuddy({ stage, slideSelector: script.dataset.slideSelector, activeClass: script.dataset.activeClass, brand })
+    window.buddy = createBuddy({ stage, slideSelector: script.dataset.slideSelector, activeClass: script.dataset.activeClass, layout: script.dataset.layout, brand })
     window.buddy.then(buddy => { window.buddy = buddy }, error => console.error('Buddy failed to start:', error))
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', mount, { once: true }) : mount()

@@ -1,7 +1,7 @@
 import { createRuntime } from '../../src/runtime.js'
 
 /** Настоящие позы, решатель и модельное время; заглушены DOM и браузерный планировщик. */
-export function runtimeFixture(face = 1, { logos = {} } = {}) {
+export function runtimeFixture(face = 1, { logos = {}, layout } = {}) {
   class Node {
     constructor(tag = 'g') {
       this.tagName = tag.toUpperCase(); this.children = []; this.attributes = {}; this.style = {}
@@ -36,7 +36,7 @@ export function runtimeFixture(face = 1, { logos = {} } = {}) {
   stage.querySelector = selector => /\.slide/.test(selector) ? slide : null
   stage.appendChild(host)
   for (const [name, value] of Object.entries(globals)) { previous.set(name, globalThis[name]); globalThis[name] = value }
-  const raw = createRuntime({ deck: stage, host, logos, autonomous: false, renderer: 'svg' })
+  const raw = createRuntime({ deck: stage, host, logos, layout, autonomous: false, renderer: 'svg' })
   raw.manual(true); raw.seed(14); raw.progress(1); raw.rescan(); raw.reset()
   raw.B.face = face; raw.B.cam = .4; raw.B.yaw = face > 0 ? .4 * Math.PI / 2 : Math.PI - .4 * Math.PI / 2
   return { raw, host, stage, slide, close() {

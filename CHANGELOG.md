@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 — 2026-12-31
+
+- New `layout: 'dense'` option (`data-layout="dense"` in the classic bundle) for
+  decks whose blocks span the full slide width. It makes 14 px gutters climbable
+  and ignores text that ends 24 px or more above a block, so Buddy may briefly
+  stand in front of that line. `buddy.layout` returns the chosen value.
+- The default `'default'` keeps the previous clearance rules; behavior without
+  the option is unchanged.
+- The agent guide now covers updates: compare the version in the first line of
+  `buddy.js` with the latest release and replace the file with the owner's consent.
+  Buddy itself still makes no network requests.
+
 ## 0.10.0 — 2026-11-15
 
 - New README leads with the presentation experience, a real climb-and-magnet GIF

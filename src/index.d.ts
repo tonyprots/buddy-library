@@ -119,6 +119,8 @@ export interface BuddyOptions {
   presets?: Partial<Record<PresetId, boolean>>
   /** Hoodie color. Default auto uses the brand/deck accent, falling back to blue; default keeps blue. Also accepts #rgb, #rrggbb or rgb(). Read once at startup. */
   hoodie?: 'auto' | 'default' | (string & {})
+  /** Clearance rules for climbing. Default keeps 14.5 px beside a block and about 50 px above it free of text. Dense suits full-width decks: 14 px gutters are climbable and a text line 24 px or more above a block no longer blocks it, so Buddy may briefly stand in front of that line. Read once at startup. */
+  layout?: 'default' | 'dense'
   reactions?: boolean | ReactionOptions
   signal?: AbortSignal
 }
@@ -203,6 +205,8 @@ export interface Buddy {
   readonly brand: BrandSnapshot
   /** Resolved hoodie color and its origin: brand, deck, explicit option or original default. */
   readonly hoodie: Readonly<{ color: string; source: 'deck' | 'option' | 'default' | 'brand' }>
+  /** Clearance rules chosen at startup. */
+  readonly layout: 'default' | 'dense'
   /** null means known prerequisites are satisfied; otherwise an English reason. */
   can(id: TechniqueId): string | null
   /** true when the action or its approach starts; false when the scheduler declines. */

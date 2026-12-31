@@ -142,7 +142,7 @@ function createContextRouter(raw, options) {
 
 /** Подключает одного бадди к сцене 1280×720. Сцена принадлежит вызывающему приложению. */
 export async function createBuddy({ stage, slideSelector = ':scope > .slide', activeClass = 'on', logos = {}, brand: brandOption, mode: modeOption, character = 'curious', autonomous: autonomousOption, autoplay: autoplayOption, profile: profileOption, keyboard = false, motion = 'system', renderer = 'auto', seed = 1,
-  presets = {}, reactions = true, hoodie = 'auto', signal } = {}) {
+  presets = {}, reactions = true, hoodie = 'auto', layout = 'default', signal } = {}) {
   if (typeof HTMLElement === 'undefined' || !(stage instanceof HTMLElement)) throw new TypeError('stage must be an HTMLElement')
   if (typeof slideSelector !== 'string' || !slideSelector.trim() || typeof activeClass !== 'string' || !activeClass || /\s/.test(activeClass))
     throw new TypeError('Provide a slide CSS selector and a single active class name')
@@ -170,6 +170,7 @@ export async function createBuddy({ stage, slideSelector = ':scope > .slide', ac
     throw new TypeError('signal must be an AbortSignal')
   if (typeof hoodie !== 'string' || hoodie !== 'auto' && hoodie !== 'default' && !parseColor(hoodie))
     throw new TypeError('hoodie must be \'auto\', \'default\' or a #rgb, #rrggbb or rgb() color')
+  if (layout !== 'default' && layout !== 'dense') throw new TypeError('layout must be \'default\' or \'dense\'')
   if (signal?.aborted) throw signal.reason ?? new DOMException('Startup aborted', 'AbortError')
   const brand = resolveBrand(brandOption, presets?.y360 === true ? logos : {}),
     enabledPresets = resolvePresets(presets, hasBrandImages(brand)),
@@ -199,7 +200,7 @@ export async function createBuddy({ stage, slideSelector = ':scope > .slide', ac
     host.setAttribute('aria-hidden', 'true')
     host.style.cssText = 'position:absolute;inset:0;z-index:4;pointer-events:none'
     stage.append(host)
-    raw = createRuntime({ deck: stage, host, brand: enabledPresets.brand ? brand : resolveBrand({ accent: brand.accent }), presentation, keyboard, motion, autonomous, renderer, enabledPowers, behavior, hoodie: outfit.source === 'default' ? null : outfit, dependencies: dependencies ?? {} })
+    raw = createRuntime({ deck: stage, host, brand: enabledPresets.brand ? brand : resolveBrand({ accent: brand.accent }), presentation, keyboard, motion, autonomous, renderer, enabledPowers, behavior, hoodie: outfit.source === 'default' ? null : outfit, dependencies: dependencies ?? {}, layout })
     for (const svg of host.querySelectorAll(':scope > svg'))
       svg.style.cssText = 'position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible'
     raw.seed(seed)
@@ -277,6 +278,7 @@ export async function createBuddy({ stage, slideSelector = ':scope > .slide', ac
     get presets() { return enabledPresets },
     get brand() { return brand },
     get hoodie() { return Object.freeze({ color: outfit.color, source: outfit.source }) },
+    get layout() { return layout },
     can(id) { active(); raw.ensureWorld(); return check(id) },
     play(id) {
       active()

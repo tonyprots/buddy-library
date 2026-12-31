@@ -80,6 +80,24 @@ Buddy walks, explores cards, reacts to content and performs powers automatically
   contextual actions. Mark small numbers with `data-buddy-number`.
   Recognition uses local rules, without an LLM or network requests.
 
+### Dense layouts
+
+In decks where blocks span the full slide width, the default clearance rules can
+leave Buddy nothing to climb: the outer edges sit above the brand mark and the
+navigation, gutters are narrower than 14.5 px, and a lede sits right above the
+cards. `buddy.state().walls` is then 0 on every slide and **C** falls back to a trick.
+
+```js
+const buddy = await createBuddy({ stage, layout: 'dense' })
+```
+
+`layout: 'dense'` accepts 14 px gutters (13.5 px of room instead of 14.5) and
+ignores text that ends 24 px or more above a block (instead of about 50 px).
+Buddy can then stand on a card in front of the line above it for a few seconds.
+Text closer than 24 px, images, the floor range and the reach limit still apply,
+so only some slides gain walls. The default is `'default'`; the option is read
+once at startup and `buddy.layout` returns it. Classic bundle: `data-layout="dense"`.
+
 ## Modes, character and focus
 
 ```js

@@ -231,7 +231,7 @@ test('Неверные настройки отклоняются до измен
     const stage = new Stage()
     for (const options of [
       { renderer: 'unknown' }, { motion: 'unknown' }, { seed: NaN }, { seed: -1 },
-      { seed: 1.5 }, { autoplay: 'yes' }, { keyboard: 1 }, { reactions: [] },
+      { seed: 1.5 }, { autoplay: 'yes' }, { keyboard: 1 }, { reactions: [] }, { layout: 'tight' }, { layout: null },
       { presets: { unknown: true } }, { presets: { toString: true } }, { presets: { constructor: true } },
       { presets: JSON.parse('{"__proto__":true}') }, { presets: { y360: 'yes' } }, { presets: null }
     ]) await assert.rejects(createBuddy({ stage, ...options }), TypeError)

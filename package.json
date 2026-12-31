@@ -1,6 +1,6 @@
 {
   "name": "@tony-prots/buddy",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Animated 3D companion for HTML presentations. Climbs slide content, performs tricks and grows bolder toward the finale. One local script.",
   "keywords": [
     "presentation",

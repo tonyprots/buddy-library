@@ -46,10 +46,13 @@ export const trackerCandidates = (world, body, floor = 700) => world.plats.filte
   q.x2 - q.x1 > 60 && q.x1 - 300 < body.x && q.x2 + 300 > body.x && q.y < floor - 70 && q.y > floor - 460 &&
   q.spans.some(([a, b]) => b - a >= 26))
 
-export function createRuntime({ deck, host, presentation = null, brand: brandOption, logos = {}, keyboard = false, motion = 'system', autonomous = true, renderer = 'auto', enabledPowers = null, hoodie = null, dependencies = {}, behavior: initialBehavior = null }) {
+export function createRuntime({ deck, host, presentation = null, brand: brandOption, logos = {}, keyboard = false, motion = 'system', autonomous = true, renderer = 'auto', enabledPowers = null, hoodie = null, dependencies = {}, behavior: initialBehavior = null, layout = 'default' }) {
   const { THREE, Buddy3D } = dependencies, brand = brandOption ?? resolveBrand(null, logos),
     accent = brand.accent || '#FF6427',
     window = { THREE, Buddy3D: renderer === 'svg' ? null : Buddy3D };
+  // Запасы вокруг блока. dense — для дек, где блоки идут во всю ширину: зазор между карточками 14 px
+  // и строка текста в 24+ px над блоком не мешают лазанью; бадди на блоке может заслонить эту строку.
+  const CLEAR = layout === 'dense' ? { top: 24, wallTop: 24, room: 13.5 } : { top: 52, wallTop: 50, room: 14.5 };
   const uid = 'buddy-' + (++instanceId) + '-', cleanups = [], timers = new Set();
   let destroyed = false, raf = 0, viewRaf = 0, viewRevision = 0, lastRender = null, cachedActor = null, cachedProps = null,
     visible = true, runtimePaused = false, last = performance.now(), frameCost = 0, framePeak = 0, frameCount = 0, worldDirty = true;
@@ -846,7 +849,7 @@ export function createRuntime({ deck, host, presentation = null, brand: brandOpt
     for (const q of boxes) {
       const y = q.y1; if (y < 70 || y > FLOOR - 40) continue;
       const m = Math.max(q.rad, 3) + 4;
-      const sp = spans(q.x1 + m, q.x2 - m, y - 52, y - 1, 6);
+      const sp = spans(q.x1 + m, q.x2 - m, y - CLEAR.top, y - 1, 6);
       if (sp.length) plats.push({ kind: 'plat', y, x1: q.x1, x2: q.x2, rad: q.rad, spans: sp, box: q });
     }
     W.plats = plats;
@@ -860,8 +863,8 @@ export function createRuntime({ deck, host, presentation = null, brand: brandOpt
       if (FLOOR - bottom > LEVELS[LEVELS.length - 1].reach) { why.push(tag + 'too high ' + Math.round(FLOOR - bottom)); continue; }
       const footX = wx + side * 12;
       if (!inSpans(W.floor.spans, footX)) { why.push(tag + 'no floor'); continue; }
-      if (!zoneFree(Math.min(wx + side * .8, wx + side * 21), P.y - 50, Math.max(wx + side * .8, wx + side * 21), FLOOR)) { why.push(tag + 'text by the wall'); continue; }
-      const cx1 = Math.min(wx + side * 1.5, wx + side * 14.5), cx2 = Math.max(wx + side * 1.5, wx + side * 14.5);
+      if (!zoneFree(Math.min(wx + side * .8, wx + side * 21), P.y - CLEAR.wallTop, Math.max(wx + side * .8, wx + side * 21), FLOOR)) { why.push(tag + 'text by the wall'); continue; }
+      const cx1 = Math.min(wx + side * 1.5, wx + side * CLEAR.room), cx2 = Math.max(wx + side * 1.5, wx + side * CLEAR.room);
       if (boxes.some(q => q.x2 > cx1 && q.x1 < cx2 && q.y2 > P.y - 30 && q.y1 < FLOOR)) { why.push(tag + 'not enough room'); continue; }
       const topX = wx - side * (Math.max(P.rad, 3) + 10);
       if (!inSpans(P.spans, topX)) { why.push(tag + 'text on top'); continue; }
